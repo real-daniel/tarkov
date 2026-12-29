@@ -44,11 +44,11 @@ jobs:
         run: |
           site=https://tarkov.dubberbuckies.com
           for attempt in {1..12}; do
-            if curl -fsS --max-time 10 "$site/revision.txt?build=$GITHUB_SHA" | grep -Fxq "$GITHUB_SHA"; then
-              curl -fsS --max-time 15 "$site/" -o /dev/null
+            if curl -fsS --max-time 10 "$site/revision.txt?build=$GITHUB_SHA" | grep -Fxq "$GITHUB_SHA" &&
+               curl -fsS --max-time 15 "$site/?build=$GITHUB_SHA" | grep -Fq '<div id="root"'; then
               exit 0
             fi
             sleep 5
           done
-          echo "::error::The public site did not serve revision $GITHUB_SHA."
+          echo "::error::Could not verify the homepage and revision $GITHUB_SHA."
           exit 1
