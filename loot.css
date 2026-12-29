@@ -1,0 +1,275 @@
+.bar nav {
+  padding: 0;
+  margin-right: auto;
+  border: 0;
+}
+.bar .brand {
+  margin-right: 18px;
+}
+.bar nav button {
+  height: 62px;
+}
+.loot .columns {
+  grid-template-columns: 280px minmax(0, 1fr);
+}
+.loot .filters {
+  height: auto;
+  align-self: start;
+}
+.filters .heading,
+.rankings .heading {
+  margin: 18px 20px;
+}
+.fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px 10px;
+  padding: 18px 20px;
+  border-block: 1px solid var(--border);
+}
+.fields label {
+  display: grid;
+  gap: 7px;
+  color: #b5b8c0;
+  font-size: 12px;
+  font-weight: 550;
+}
+.fields label:has(select),
+.fields label:last-child {
+  grid-column: 1/-1;
+}
+.fields input,
+.fields select {
+  background: #101114;
+  border-radius: 7px;
+  border: 1px solid #36383e;
+  width: 100%;
+  min-width: 0;
+  padding: 10px;
+  font-size: 13px;
+  color: white;
+}
+.fields select {
+  appearance: auto;
+}
+.fields input:disabled {
+  opacity: 0.45;
+}
+.filters p {
+  text-align: left;
+  margin: 16px 20px;
+  font-size: 12px;
+}
+.rankings .search {
+  margin: 0 0 0 auto;
+  width: min(42%, 280px);
+}
+.rankings table {
+  width: 100%;
+  border-spacing: 0;
+  text-align: right;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.rankings th,
+.rankings td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+.rankings th {
+  position: sticky;
+  top: 0;
+  background: #212328;
+  font-size: 12px;
+  font-weight: 550;
+  color: #b8bbc2;
+}
+.rankings :is(th, td):first-child {
+  color: var(--muted);
+  padding-left: 18px;
+  width: 1%;
+}
+.rankings :is(th, td):nth-child(2) {
+  text-align: left;
+  white-space: normal;
+}
+.rankings :is(th, td):last-child {
+  color: var(--amber);
+  font-weight: 650;
+  padding-right: 20px;
+}
+.rankings tr:hover {
+  background: #202227;
+}
+.rankings .winner {
+  color: #8ed5ac;
+}
+.rankings .offerCount {
+  display: none;
+}
+.rankings td:nth-child(6) small {
+  max-width: 110px;
+  white-space: normal;
+  margin-left: auto;
+}
+.lootItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 550;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.lootItem img {
+  border-radius: 5px;
+  background: #27292e;
+  flex: none;
+}
+.rankings .more {
+  margin: 18px auto;
+  color: var(--amber);
+}
+@media (max-width: 1150px) {
+  .loot .columns {
+    grid-template-columns: 235px minmax(0, 1fr);
+  }
+  .rankings :is(th, td):nth-child(3) {
+    display: none;
+  }
+  .rankings th,
+  .rankings td {
+    padding: 9px 6px;
+  }
+}
+@media (max-width: 940px) {
+  .rankings :is(th, td):is(:first-child, :nth-child(4)) {
+    display: none;
+  }
+  .rankings .offerCount {
+    display: block;
+  }
+  .rankings :is(th, td):last-child {
+    padding-right: 8px;
+  }
+  .rankings table,
+  .rankings th,
+  .rankings small {
+    font-size: 12px;
+  }
+}
+@media (max-width: 760px) {
+  .bar .brand {
+    margin-right: auto;
+  }
+  .bar nav {
+    order: 4;
+    width: 100%;
+    justify-content: start;
+    gap: 24px;
+  }
+  .wrap.bar {
+    height: auto;
+    flex-wrap: wrap;
+    row-gap: 0;
+    padding-top: 12px;
+  }
+  .bar nav button {
+    height: 43px;
+    font-size: 14px;
+  }
+  .bar nav svg {
+    display: block;
+  }
+  .loot .toolbar {
+    display: flex;
+  }
+  .loot .filters {
+    width: 100%;
+  }
+  .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    padding: 12px;
+  }
+  .fields label:has(select) {
+    grid-column: span 3;
+  }
+  .fields label.rankField {
+    grid-column: span 2;
+  }
+  .fields label.priceField {
+    grid-column: span 1;
+  }
+  .fields label:last-child {
+    grid-column: auto;
+  }
+  .filters p {
+    margin: 10px 12px;
+  }
+  .filters .heading,
+  .rankings .heading {
+    margin: 12px;
+  }
+  .rankings {
+    height: auto;
+  }
+  .rankings .scroll {
+    max-height: 75dvh;
+    flex: auto;
+  }
+}
+@media (max-width: 560px) {
+  .rankings .heading {
+    flex-wrap: wrap;
+  }
+  .rankings .search {
+    width: 100%;
+  }
+  .rankings :is(th, td):nth-child(2) {
+    padding-left: 8px;
+  }
+  .rankings table,
+  .rankings th,
+  .rankings small {
+    font-size: 11px;
+  }
+  .lootItem {
+    gap: 6px;
+  }
+  .lootItem img {
+    width: 30px;
+    height: 30px;
+  }
+  .fields label {
+    font-size: 11px;
+  }
+  .loot footer {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 450px) {
+  .lootItem img {
+    display: none;
+  }
+  .rankings :is(th, td) {
+    padding-inline: 3px;
+  }
+  .rankings td:nth-child(6) small {
+    max-width: 78px;
+  }
+  .rankings th,
+  .rankings small {
+    font-size: 10px;
+  }
+}
+@media (max-width: 380px) {
+  .fields label.rankField,
+  .fields label.priceField {
+    grid-column: span 3;
+  }
+  .loot .import {
+    font-size: 11px;
+    padding: 0 6px;
+  }
+}
