@@ -1,9 +1,14 @@
 {
   "name": "tarkov-proxy",
+  "account_id": "b804f52204291171a88977a7c9c43432",
   "main": "worker.js",
   "compatibility_date": "2026-12-01",
   "workers_dev": false,
   "routes": [
-    { "pattern": "tarkov.dubberbuckies.com", "custom_domain": true }
+    {
+      "pattern": "tarkov.dubberbuckies.com",
+      "zone_name": "dubberbuckies.com",
+      "custom_domain": true
+    }
   ]
 }
