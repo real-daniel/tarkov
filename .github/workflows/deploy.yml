@@ -1,0 +1,54 @@
+name: Deploy Tarkov
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tarkov-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.repository == 'real-daniel/tarkov' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the site
+        run: |
+          npm run build
+          echo "$GITHUB_SHA" > dist/revision.txt
+      - name: Deploy raidkit-tarkov
+        env:
+          CLOUDFLARE_ACCOUNT_ID: 9f2dbf93c9c78b4ab5525ffb82df2493
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Add CLOUDFLARE_API_TOKEN to the repository's Actions secrets."
+            exit 1
+          fi
+          ./node_modules/.bin/wrangler deploy --tag "$GITHUB_SHA"
+      - name: Verify the public site serves this build
+        run: |
+          site=https://tarkov.dubberbuckies.com
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 "$site/revision.txt?build=$GITHUB_SHA" | grep -Fxq "$GITHUB_SHA"; then
+              curl -fsS --max-time 15 "$site/" -o /dev/null
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::The public site did not serve revision $GITHUB_SHA."
+          exit 1
