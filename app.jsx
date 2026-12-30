@@ -25,6 +25,7 @@ import {
 import "@fontsource-variable/inter/index.css";
 import "./style.css";
 import { Locations } from "./Locations";
+import { Weapons } from "./Weapons";
 import { Loot } from "./Loot";
 import { clean, match, prep } from "./prep";
 const icons = {
@@ -49,8 +50,11 @@ const starters = [
   "The Extortionist",
   "Setup",
 ];
-function Header({ mode, switchMode, loot, setLoot }) {
+function Header({ mode, switchMode, page, setPage }) {
   const dialog = useRef();
+  useEffect(() => {
+    document.title = page;
+  }, [page]);
   return (
     <header>
       <div className="wrap bar">
@@ -59,11 +63,23 @@ function Header({ mode, switchMode, loot, setLoot }) {
           Raidkit
         </div>
         <nav className="tabs">
-          <button aria-pressed={!loot} onClick={() => setLoot(false)}>
+          <button
+            aria-pressed={page === "Raid prep"}
+            onClick={() => setPage("Raid prep")}
+          >
             <Backpack size={17} /> Raid prep
           </button>
-          <button aria-pressed={loot} onClick={() => setLoot(true)}>
+          <button
+            aria-pressed={page === "Loot helper"}
+            onClick={() => setPage("Loot helper")}
+          >
             <Gem size={17} /> Loot helper
+          </button>
+          <button
+            aria-pressed={page === "Weapon builds"}
+            onClick={() => setPage("Weapon builds")}
+          >
+            <Crosshair size={17} /> Weapon builds
           </button>
         </nav>
         <div className="switch">
@@ -106,6 +122,18 @@ function Header({ mode, switchMode, loot, setLoot }) {
             Screenshots are processed locally. This browser saves your
             selections and checks separately for each mode. Start a fresh plan
             with Clear.
+          </p>
+          <h2>Weapon builds</h2>
+          <p>
+            Compare the lowest recoil builds for carbines, assault rifles,
+            marksman rifles and SMGs. The search checks required slots, stocks
+            where available, part conflicts and magazine compatibility. Sights
+            and magazines are excluded from the parts list.
+          </p>
+          <p>
+            Recoil estimates apply the sum of attachment modifiers to the base
+            stats. Ammunition and character skills can change the result in
+            raid.
           </p>
           <h2>Loot helper</h2>
           <p>
@@ -700,7 +728,7 @@ function Plan({ mode, data }) {
   );
 }
 function App() {
-  const [loot, setLoot] = useState(false);
+  const [page, setPage] = useState("Raid prep");
   const [mode, switchMode] = useState(localStorage.mode || "regular");
   const [db, store] = useState({});
   useEffect(() => {
@@ -712,8 +740,10 @@ function App() {
   }, [mode]);
   return (
     <>
-      <Header {...{ mode, switchMode, loot, setLoot }} />
-      {loot ? (
+      <Header {...{ mode, switchMode, page, setPage }} />
+      {page === "Weapon builds" ? (
+        <Weapons mode={mode} />
+      ) : page === "Loot helper" ? (
         <Loot mode={mode} />
       ) : db[mode] ? (
         <Plan key={mode} mode={mode} data={db[mode]} />

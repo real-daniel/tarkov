@@ -1,3 +1,4 @@
+import { weaponBuilds } from "./weapon-builds.mjs";
 import fs from "node:fs";
 const all = Object.values;
 fs.mkdirSync("public/ocr", { recursive: true });
@@ -135,6 +136,10 @@ for (const mode of ["regular", "pve"]) {
       };
     });
   fs.writeFileSync("public/loot-" + mode + ".json", JSON.stringify(loot));
+  fs.writeFileSync(
+    "public/weapons-" + mode + ".json",
+    JSON.stringify(weaponBuilds(items, names, itemCategories)),
+  );
   const catalog = {};
   function item(value) {
     const id = value.id || value;

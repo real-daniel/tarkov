@@ -1,0 +1,224 @@
+.weapon-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0 18px;
+}
+.weapons p {
+  text-align: left;
+}
+.build-grid section {
+  align-self: start;
+}
+.weapons {
+  padding-bottom: 30px;
+}
+.weapons p,
+.weapons label,
+.build-row small,
+.build-stats span,
+.build-title button,
+.build-row .part-price {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.weapons label,
+.build-base,
+.build-title,
+.build-stats,
+.build-stats span,
+.build-row,
+.build-check {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.weapons select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px;
+  border-radius: 8px;
+  color: #eee;
+  max-width: min(52vw, 540px);
+}
+.build-base {
+  gap: 20px;
+  margin-bottom: 12px;
+}
+.build-base img {
+  width: 130px;
+  height: 64px;
+  object-fit: contain;
+}
+.build-base a {
+  font-weight: 600;
+  font-size: 17px;
+}
+.build-base p {
+  margin-top: 4px;
+}
+.build-base label {
+  margin-left: auto;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.build-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin: 18px 0;
+}
+.build-grid section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+}
+.build-title,
+.build-grid section > p {
+  justify-content: space-between;
+  padding: 18px 20px;
+}
+.build-title button:hover,
+.build-row a:hover {
+  color: var(--amber);
+}
+.build-stats {
+  padding: 0 20px 14px;
+  gap: 0;
+}
+.build-stats div {
+  flex: 1;
+}
+.build-stats span {
+  gap: 5px;
+}
+.build-stats b {
+  display: block;
+  font-size: 24px;
+  letter-spacing: -0.7px;
+  font-weight: 610;
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.build-stats div:nth-child(3) b {
+  color: var(--amber);
+}
+.build-check {
+  font-size: 12px;
+  color: #8ccba5;
+  padding: 10px 20px;
+  background: #192520;
+}
+.build-row {
+  padding: 9px 20px;
+  border-top: 1px solid var(--border);
+  gap: 13px;
+  min-height: 68px;
+}
+.build-row img {
+  width: 64px;
+  height: 42px;
+  object-fit: contain;
+}
+.build-row a {
+  color: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  font-weight: 540;
+}
+.build-row small {
+  display: block;
+  font-size: 12px;
+  margin-top: 3px;
+}
+.build-row .part-price {
+  margin-left: auto;
+  text-align: right;
+  white-space: nowrap;
+  font-weight: 600;
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+.build-cost {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 20px;
+  border-top: 1px solid var(--border);
+  font-size: 13px;
+}
+.build-cost strong {
+  color: var(--amber);
+  font-size: 20px;
+  font-variant-numeric: tabular-nums;
+}
+.build-row .part-price small {
+  color: var(--muted);
+  font-weight: 400;
+}
+@media (max-width: 1000px) {
+  .build-stats b {
+    font-size: 20px;
+  }
+  .build-stats span {
+    font-size: 12px;
+  }
+}
+@media (max-width: 850px) {
+  .build-grid {
+    grid-template-columns: 1fr;
+  }
+  .build-base {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .build-base label {
+    margin-left: 0;
+  }
+  .build-base img {
+    display: none;
+  }
+  .weapon-toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .weapon-toolbar label,
+  .weapons select {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+}
+@media (max-width: 660px) {
+  .wrap.bar {
+    height: auto;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    padding-top: 8px;
+    gap: 9px;
+  }
+  .bar .tabs {
+    width: 100%;
+    order: 3;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  .bar .tabs button {
+    height: 42px;
+  }
+  .build-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    row-gap: 12px;
+  }
+  .build-row {
+    padding: 9px 12px;
+    gap: 9px;
+  }
+  .build-row img {
+    width: 46px;
+  }
+}
