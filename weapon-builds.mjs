@@ -129,6 +129,7 @@ function optimize(gun, items, type, suppressed) {
     if (pending.reduce((total, s) => total + s.min, score + extra) >= best)
       return;
     if (!pending.length) {
+      if (silent !== suppressed) return;
       if (
         score >= best ||
         !magazines.some((m) => compatible(parts, m, magazine))
@@ -207,7 +208,17 @@ export function weaponBuilds(items, names, itemCategories) {
       integral && !s ? null : optimize(gun, items, type, s && !integral),
     );
     if (!builds.some(Boolean)) continue;
+    for (const [index, build] of builds.entries()) {
+      if (!build) continue;
+      const silencers = build.parts.filter(
+        (part) => type(items[part.id]) === "silencer",
+      );
+      if (silencers.length + Number(integral) !== index)
+        throw Error("Invalid suppressor count for " + names[gun.name]);
+      build.suppressor = silencers[0]?.id ?? null;
+    }
     guns.push({
+      category: type(gun),
       id: gun.id,
       integral,
       included: gun.containsItems.flatMap(({ item, count }) =>

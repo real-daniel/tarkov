@@ -1,5 +1,9 @@
 import React, { useState, useEffect } from "react";
 import {
+  Search,
+  X,
+  ChevronDown,
+  CheckCircle,
   Copy,
   Check,
   ShieldCheck,
@@ -16,20 +20,146 @@ const amount = new Intl.NumberFormat("en-US");
 const rubles = (value) =>
   value == null ? "Unpriced" : amount.format(value) + " ₽";
 
+const categories = {
+  "assault-rifle": "Assault rifles",
+  "assault-carbine": "Carbines",
+  smg: "SMGs",
+  "marksman-rifle": "Marksman rifles",
+};
+function normalize(text) {
+  return text.toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+function WeaponPicker({ gun, guns, parts, select }) {
+  const dialog = React.useRef(null);
+  const search = React.useRef(null);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState("");
+  const matches = guns
+    .filter((g) => {
+      const part = parts[g.id];
+      const name = normalize(part.short + " " + part.name);
+      return (
+        (!category || category === g.category) &&
+        query
+          .trim()
+          .split(/\s+/)
+          .every((word) => name.includes(normalize(word)))
+      );
+    })
+    .sort((a, b) =>
+      parts[a.id].name.localeCompare(parts[b.id].name, "en", { numeric: true }),
+    );
+  function choose(id) {
+    select(id);
+    dialog.current.close();
+  }
+  return (
+    <>
+      <button
+        className="weapon-picker"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setQuery("");
+          setCategory("");
+          dialog.current.showModal();
+          dialog.current.querySelector(".weapon-options").scrollTop = 0;
+          search.current.focus();
+        }}
+      >
+        <Search size={16} />
+        {parts[gun.id].short}
+        <span>Change weapon</span>
+        <ChevronDown size={16} />
+      </button>
+      <dialog
+        ref={dialog}
+        className="weapon-dialog"
+        aria-label="Choose a weapon"
+      >
+        <div className="weapon-picker-title">
+          <h2>Choose a weapon</h2>
+          <button
+            aria-label="Close picker"
+            onClick={() => dialog.current.close()}
+          >
+            <X size={19} />
+          </button>
+        </div>
+        <div className="weapon-query">
+          <Search size={17} />
+          <input
+            ref={search}
+            type="search"
+            aria-label="Search weapons"
+            placeholder="Search by weapon or caliber"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && matches.length === 1)
+                choose(matches[0].id);
+            }}
+          />
+        </div>
+        <div className="weapon-filters">
+          {Object.entries({ "": "All", ...categories }).map(([id, label]) => (
+            <button
+              key={id}
+              aria-pressed={category === id}
+              onClick={() => setCategory(id)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+        <div className="weapon-options" key={category + query}>
+          {!matches.length && <p>No weapons match your search.</p>}
+          {Object.entries(categories).map(([id, label]) => {
+            const group = matches.filter((g) => g.category === id);
+            return (
+              group.length > 0 && (
+                <div key={id}>
+                  <h3>
+                    {label} · {group.length}
+                  </h3>
+                  {group.map((g) => (
+                    <button
+                      key={g.id}
+                      aria-pressed={gun.id === g.id}
+                      onClick={() => choose(g.id)}
+                    >
+                      <img src={parts[g.id].image} alt="" loading="lazy" />
+                      <span>
+                        <b>{parts[g.id].short}</b>
+                        <small>{parts[g.id].name}</small>
+                      </span>
+                      {gun.id === g.id && <CheckCircle size={16} />}
+                    </button>
+                  ))}
+                </div>
+              )
+            );
+          })}
+        </div>
+      </dialog>
+    </>
+  );
+}
+
 function Build({ gun, parts, index, differences, mode }) {
   const [copied, setCopied] = useState("");
   const title = index ? "Suppressed" : "Unsuppressed";
   const build = gun.builds[index];
   if (!build)
     return (
-      <section>
+      <article>
         <h2>{title}</h2>
         <p>
           {gun.integral
             ? "The base weapon has an integrated suppressor."
             : "No compatible build found for this configuration."}
         </p>
-      </section>
+      </article>
     );
   const ids = [gun.id, ...build.parts.map((p) => p.id)];
   const other = gun.builds[1 - index];
@@ -39,6 +169,7 @@ function Build({ gun, parts, index, differences, mode }) {
     const match = included.indexOf(id);
     if (match !== -1) included.splice(match, 1);
     return {
+      suppressor: id === build.suppressor,
       included: match !== -1,
       ...parts[id],
       key: i,
@@ -48,6 +179,9 @@ function Build({ gun, parts, index, differences, mode }) {
       ),
     };
   });
+  const visibleRows = rows
+    .filter((row) => !differences || !row.shared || row.suppressor)
+    .sort((a, b) => Number(b.suppressor) - Number(a.suppressor));
   const base = parts[gun.id];
   const purchases = [base, ...rows.filter((r) => !r.included)];
   const missing = purchases.filter((p) => p.price == null).length;
@@ -78,6 +212,7 @@ function Build({ gun, parts, index, differences, mode }) {
             costLabel +
             " " +
             rubles(total),
+          ...(gun.integral ? ["Integrated suppressor"] : []),
           ...rows.map(
             (r) => r.name + " → " + r.parent.short + " · " + priceOf(r),
           ),
@@ -90,7 +225,7 @@ function Build({ gun, parts, index, differences, mode }) {
     setTimeout(() => setCopied(""), 1800);
   }
   return (
-    <section>
+    <article>
       <div className="build-title">
         <h2>{title}</h2>
         <button onClick={copy}>
@@ -130,7 +265,9 @@ function Build({ gun, parts, index, differences, mode }) {
       </div>
       <div className="build-check">
         <ShieldCheck size={16} />
-        Compatibility checked · {rows.length} parts
+        {differences
+          ? `${visibleRows.length} of ${rows.length} parts shown`
+          : `Compatibility checked · ${rows.length} parts`}
       </div>
       {gun.integral && <p>Integrated suppressor</p>}
       {!differences && (
@@ -148,33 +285,32 @@ function Build({ gun, parts, index, differences, mode }) {
           </div>
         </div>
       )}
-      {rows
-        .filter((r) => !differences || !r.shared)
-        .map((r) => (
-          <div className="build-row" key={r.key}>
-            <img
-              src={r.image}
-              alt=""
-              loading="lazy"
-              onError={(e) => (e.target.style.visibility = "hidden")}
-            />
-            <div>
-              <a href={r.link} target="_blank" rel="noreferrer">
-                {r.name}
-              </a>
-              <small>
-                Fits {r.parent.short} · {r.ergonomics > 0 ? "+" : ""}
-                {r.ergonomics} ergo
-                {r.recoil ? " · " + r.recoil + "% recoil" : ""}
-              </small>
-            </div>
-            <div className="part-price">
-              {priceOf(r)}
-              <small>{!r.included && r.price && r.source}</small>
-            </div>
+      {visibleRows.map((r) => (
+        <div className="build-row" key={r.key}>
+          <img
+            src={r.image}
+            alt=""
+            loading="lazy"
+            onError={(e) => (e.target.style.visibility = "hidden")}
+          />
+          <div>
+            <a href={r.link} target="_blank" rel="noreferrer">
+              {r.name}
+            </a>
+            <small>
+              {r.suppressor && <strong>Suppressor · </strong>}Fits{" "}
+              {r.parent.short} · {r.ergonomics > 0 ? "+" : ""}
+              {r.ergonomics} ergo
+              {r.recoil ? " · " + r.recoil + "% recoil" : ""}
+            </small>
           </div>
-        ))}
-    </section>
+          <div className="part-price">
+            {priceOf(r)}
+            <small>{!r.included && r.price && r.source}</small>
+          </div>
+        </div>
+      ))}
+    </article>
   );
 }
 
@@ -212,17 +348,7 @@ export function Weapons({ mode }) {
     <main className="wrap weapons">
       <div className="weapon-toolbar">
         <h1>Weapon builds</h1>
-        <label>
-          Weapon
-          <select value={gun.id} onChange={(e) => select(e.target.value)}>
-            {ranked.map((g) => (
-              <option value={g.id} key={g.id}>
-                {parts[g.id].short} · {lowest(g).toFixed(1)} vertical —{" "}
-                {parts[g.id].name}
-              </option>
-            ))}
-          </select>
-        </label>
+        <WeaponPicker {...{ gun, guns, parts, select }} />
       </div>
       <div className="build-base">
         <img
@@ -249,8 +375,8 @@ export function Weapons({ mode }) {
         </label>
       </div>
       <p>
-        Weapons ranked by lowest estimated vertical recoil. Builds exclude
-        sights and magazines.
+        Each build minimizes estimated vertical recoil. Builds exclude sights
+        and magazines.
       </p>
       <div className="build-grid">
         {[0, 1].map((index) => (
